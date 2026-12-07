@@ -7,21 +7,56 @@ version '1.0.0'
 
 repositories {
     mavenCentral()
+    maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
+    maven { url "https://jitpack.io" }
 }
 
-sourceSets.main.java.srcDirs = ['src']
-
 dependencies {
-    // LibGDX pour le rendu graphique
+    // LibGDX Core
     implementation 'com.badlogicgames.gdx:gdx:1.12.1'
     implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.12.1'
     implementation 'com.badlogicgames.gdx:gdx-platform:1.12.1:natives-desktop'
+    implementation 'com.badlogicgames.gdx:gdx-box2d-platform:1.12.1:natives-desktop'
+    implementation 'com.badlogicgames.gdx:gdx-freetype-platform:1.12.1:natives-desktop'
     
-    // Pour le chargement des assets
+    // LibGDX Scene2D (UI)
+    implementation 'com.badlogicgames.gdx:gdx-scene2d:1.12.1'
     implementation 'com.badlogicgames.gdx:gdx-tools:1.12.1'
+    
+    // Skin pour les boutons et UI
+    implementation 'com.kotcrab.vis:vis-ui:1.5.0'
+    
+    // Logging
+    implementation 'org.slf4j:slf4j-api:1.7.36'
+    implementation 'ch.qos.logback:logback-classic:1.2.11'
 }
 
-// Configuration pour la fenêtre desktop
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+import com.badlogic.gdx.tools.texturepacker.TexturePacker;
+
+task packTextures(type: TexturePacker.Task) {
+    inputDir = file("assets-raw/images")
+    outputDir = file("assets/images")
+    maxWidth = 2048
+    maxHeight = 2048
+    paddingX = 2
+    paddingY = 2
+    duplicatePadding = true
+    filterMin = TexturePacker.TextureFilter.MipMapLinearLinear
+    filterMag = TexturePacker.TextureFilter.Linear
+}
+
+// Génère les assets si le dossier assets-raw existe
+if (file("assets-raw").exists()) {
+    packTextures.execute();
+}
+
+// Exécute le jeu Desktop
 application {
     mainClass = 'com.mygdx.games.adventure.MainDesktop'
 }
